@@ -1,0 +1,41 @@
+{
+  "joint_positions": {
+    "lift_joint": 0.18,
+    "pitch_joint": 0.82,
+    "joint1": 1.477206549386169,
+    "joint2": 1.0322800338564326,
+    "joint3": 1.5484436540243212,
+    "joint4": 1.700566901223902,
+    "joint5": -0.9708707877949971,
+    "joint6": 0.05825386705613584,
+    "arm_finger_joint1": 0.075,
+    "arm_finger_joint2": 0.075
+  },
+  "base_x": -1.0499999999999998,
+  "proxy_collision": {
+    "minimum_proxy_clearance_m": 0.049878899630730014,
+    "closest_links": [
+      "arm2_link",
+      "arm_base_link"
+    ],
+    "penetrating_pairs": 0,
+    "method": "URDF boxes / enclosing cylinder boxes, adjacent contacts excluded"
+  },
+  "pointer_tip": [
+    -0.27999986958194256,
+    0.7800000411971623,
+    1.2300003640841153
+  ],
+  "target": [
+    -0.28,
+    0.78,
+    1.23
+  ],
+  "endpoint_fit_error_m": 3.8892585270661957e-07,
+  "robot_link_count": 32,
+  "collision_validated": false,
+  "camera_note": "RobotBoardView is aimed for preview, not calibrated optical extrinsics",
+  "scene": "/home/vovl773/dsh工作区/containers/bajie-dev/scenes/learning_corner.usda",
+  "mode": "static_scene_preview",
+  "runtime_validation_report": "reports/isaac-runtime.json"
+}

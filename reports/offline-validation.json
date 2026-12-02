@@ -1,0 +1,10 @@
+{
+  "offline_structure": "PASS",
+  "mesh_count": 31,
+  "resolved_textures": 1,
+  "units": "meters",
+  "up_axis": "Z",
+  "pointer_target_fit": "within 5mm (kinematic only)",
+  "isaac_runtime": "not tested by this script",
+  "collision_validation": "not implemented"
+}

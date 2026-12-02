@@ -1,0 +1,2 @@
+# Optional natural Mandarin speech; local espeak-ng remains the fallback.
+edge-tts==7.4.2

@@ -1,0 +1,41 @@
+{
+  "scene_version": "0.1",
+  "robot_position": [
+    -1.05,
+    0.05,
+    0.0
+  ],
+  "robot_yaw_deg": 40.0,
+  "board_center": [
+    0.05,
+    0.85,
+    1.2
+  ],
+  "board_size": [
+    1.65,
+    1.0
+  ],
+  "pointer_length": 0.42,
+  "point_target": [
+    -0.28,
+    0.78,
+    1.23
+  ],
+  "overview_eye": [
+    2.6,
+    -3.9,
+    2.3
+  ],
+  "overview_target": [
+    0.0,
+    0.3,
+    0.95
+  ],
+  "resolution": [
+    1280,
+    720
+  ],
+  "mode": "static_scene_preview",
+  "pointer_rear_length": 0.025,
+  "finger_grip_angle": 0.075
+}

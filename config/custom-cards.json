@@ -1,0 +1,15 @@
+[
+  {
+    "char": "天",
+    "pinyin": "tiān",
+    "meaning": "抬头看到的广阔天空。",
+    "question": "晴天的天空通常是什么颜色？",
+    "answer": "通常是蓝色，也可能有白云。",
+    "strokes": 4,
+    "words": [
+      "天空",
+      "今天"
+    ],
+    "antonym": null
+  }
+]

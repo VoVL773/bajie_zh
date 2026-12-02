@@ -1,0 +1,11 @@
+.venv/
+.isaac-venv/
+__pycache__/
+*.pyc
+reports/*.log
+assets/textures/board-live-*.png
+reports/board-live-state.*
+
+reports/screen-live-state.*
+reports/handwriting-samples/
+reports/handwriting-tests.jsonl
