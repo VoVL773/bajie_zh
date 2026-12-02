@@ -1,5 +1,5 @@
-/.venv
-/.isaac-venv
+.venv/
+.isaac-venv/
 __pycache__/
 *.pyc
 reports/*.log
