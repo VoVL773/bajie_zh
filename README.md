@@ -32,14 +32,14 @@ env -u PYTHONPATH .venv/bin/python scripts/hanzi_server.py
 | `scenes/learning_corner.usda` | 当前 Isaac Sim 场景 |
 | `assets/robot/` | 构建与运行所需机器人 URDF、网格和校准源配置 |
 | `assets/hanzi-strokes/` | 内置字笔顺数据及来源、许可 |
-| `assets/hanzi-gifs/` | 上传 GIF 保存后的按字命名版本；首次上传后创建 |
-| `assets/textures/` | 黑板底图、当前投影和仿真解码帧，运行依赖 |
+| `assets/hanzi-gifs/` | 每个汉字一个 GIF，如 `水.gif`；内置字与上传素材统一在这里查看 |
+| `assets/textures/` | 黑板底图与当前投影；笔顺解码帧按字放在 `水/`、`山/` 等子目录 |
 | `reports/` | 当前运行状态、日志、笔顺缓存、语音缓存、手写测试记录 |
 | `tests/` | 卡片上传、拼音、答题判断、笔顺素材测试 |
 | `requirements-scene.txt` | 网页、构建与离线验证依赖 |
 | `requirements-voice.txt` | 语音依赖 |
 
-`reports/scene-build.json` 保存机器人初始关节姿态，`reports/stroke-animations/` 保存网页使用的 GIF 和动画索引；它们也是运行输入，不能把整个 reports 当作无用日志删除。仿真 PNG 解码帧用于贴图播放，并非需要逐个手工管理的汉字素材。
+`reports/scene-build.json` 保存机器人初始关节姿态，`reports/stroke-animations/` 保存网页使用的 GIF 和动画索引；它们也是运行输入，不能把整个 reports 当作无用日志删除。网页直接播放 GIF；当前仿真黑板使用 PNG 解码帧更新纹理。解码帧已按汉字分目录，自动生成，不需要逐张手工管理。
 
 ## 当前功能
 

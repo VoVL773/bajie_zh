@@ -42,6 +42,9 @@ class CardUploadTests(unittest.TestCase):
         code,card=self.request('/api/cards',self.card());self.assertEqual(code,200);self.assertEqual(card['pinyin'],'lín')
         code,meta=self.request('/api/strokes?char=%E6%9E%97');self.assertEqual(code,200);self.assertEqual(meta['count'],8)
         self.assertTrue(meta['uploaded']);self.assertEqual(meta['durations_ms'],[80,160])
+        self.assertTrue(all(Path(name).parts[0]=='林' for name in meta['frames']))
+        self.assertTrue(all((strokes.TEXTURES/name).is_file() for name in meta['frames']))
+        self.assertFalse(list(strokes.TEXTURES.glob('stroke-*.png')))
         with urllib.request.urlopen(self.url+meta['url']) as response:
             with Image.open(io.BytesIO(response.read())) as gif:
                 self.assertEqual(gif.n_frames,2);self.assertNotIn('loop',gif.info)

@@ -28,7 +28,7 @@ DURATION_MS=120
 def import_gif(raw, char, count):
     """Validate uploaded animation and export one-shot GIF plus Isaac textures."""
     if len(raw)>3_000_000:raise ValueError('GIF 请小于 3 MB')
-    key=hashlib.sha256(raw+str(count).encode()+b'uploaded-once-v1').hexdigest()[:18]
+    key=hashlib.sha256(raw+char.encode()+str(count).encode()+b'uploaded-once-v1').hexdigest()[:18]
     source=Image.open(io.BytesIO(raw))
     if source.format!='GIF' or not getattr(source,'is_animated',False):
         raise ValueError('请上传真正的多帧 GIF 动图')
@@ -43,10 +43,10 @@ def import_gif(raw, char, count):
         frames.append(frame);durations.append(max(20,min(10000,int(source.info.get('duration',100)))))
         if sum(durations)>120000:raise ValueError('GIF 单次时长不能超过两分钟')
     directory=CACHE/key;directory.mkdir(parents=True,exist_ok=True)
-    TEXTURES.mkdir(parents=True,exist_ok=True)
+    (TEXTURES/char).mkdir(parents=True,exist_ok=True)
     names=[]
     for i,frame in enumerate(frames):
-        name=f'stroke-{key}-{i:03}.png';frame.save(TEXTURES/name);names.append(name)
+        name=f'{char}/stroke-{key}-{i:03}.png';frame.save(TEXTURES/name);names.append(name)
     # Re-encode without loop extension, even when the supplied GIF loops forever.
     frames[0].save(directory/'stroke.gif',save_all=True,append_images=frames[1:],duration=durations,disposal=2)
     frames[-1].save(directory/'poster.png')
@@ -111,6 +111,7 @@ def animation(char):
         directory=CACHE/key;meta_path=directory/'animation.json'
         if meta_path.exists():return json.loads(meta_path.read_text())
         directory.mkdir(parents=True,exist_ok=True)
+        (TEXTURES/char).mkdir(parents=True,exist_ok=True)
         frames=[];durations=[];counts=[]
         completed=grid()
         def append(im,count,duration=DURATION_MS):
@@ -137,7 +138,7 @@ def animation(char):
         for im,count in zip(frames,counts):
             frame=Image.new('RGB',(420,460),'#1d2f2e');frame.paste(im,(0,0))
             ImageDraw.Draw(frame).text((210,438),f'第 {count} / {len(data["strokes"])} 画' if count else '看一看，跟着数',font=font,fill='#f0c86b',anchor='mm')
-            name=f'stroke-{key}-{len(gif_frames):03}.png';frame.save(TEXTURES/name);names.append(name)
+            name=f'{char}/stroke-{key}-{len(gif_frames):03}.png';frame.save(TEXTURES/name);names.append(name)
             gif_frames.append(frame)
         gif_frames[0].save(directory/'stroke.gif',save_all=True,append_images=gif_frames[1:],duration=durations,optimize=False,disposal=2)
         gif_frames[-1].save(directory/'poster.png')

@@ -6,7 +6,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from lesson_assessment import assess,stroke_number
 from lesson_plan import steps_for,questions
 from hanzi_server import BY_CHAR
-from hanzi_strokes import animation,CACHE
+from hanzi_strokes import animation,CACHE,TEXTURES
 from PIL import Image
 
 class AssessmentTests(unittest.TestCase):
@@ -48,6 +48,8 @@ class AssessmentTests(unittest.TestCase):
             meta=animation(c['char']);self.assertEqual(meta['count'],c['strokes'])
             self.assertEqual(meta['duration_ms'],sum(meta['durations_ms']))
             self.assertEqual(len(meta['frames']),len(meta['counts']))
+            self.assertTrue(all(Path(name).parts[0]==c['char'] for name in meta['frames']))
+            self.assertTrue(all((TEXTURES/name).is_file() for name in meta['frames']))
             with Image.open(CACHE/meta['key']/'stroke.gif') as gif:
                 self.assertTrue(gif.is_animated);self.assertGreater(gif.n_frames,c['strokes']);self.assertNotIn('loop',gif.info)
 

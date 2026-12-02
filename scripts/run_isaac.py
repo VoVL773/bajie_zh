@@ -111,7 +111,10 @@ try:
                 frame_index=int(np.searchsorted(np.cumsum(durations),elapsed,side='right'))
                 frame_index=min(frame_index,len(animation['frames'])-1);name=animation['frames'][frame_index]
                 glyph=ROOT/'assets/textures'/name
-                if name.startswith('stroke-') and Path(name).name==name and glyph.is_file():
+                if (len(Path(name).parts)==2 and len(Path(name).parts[0])==1
+                    and '\u3400'<=Path(name).parts[0]<='\u9fff'
+                    and Path(name).name.startswith('stroke-')
+                    and glyph.resolve().is_relative_to((ROOT/'assets/textures').resolve()) and glyph.is_file()):
                     overlay.GetVisibilityAttr().Set(UsdGeom.Tokens.inherited)
                     animation_status='animating' if elapsed<sum(durations) else 'finished'
                     if name!=live_stroke or last_animation_status!=animation_status or last_board_updated!=board_state['updated']:
