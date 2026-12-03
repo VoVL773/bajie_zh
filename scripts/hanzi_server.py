@@ -10,11 +10,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 import hashlib
+import secrets
 from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFont
 from handwriting_vision import extract_character, encode_png, PIPELINE
 from lesson_plan import steps_for, questions
 from lesson_assessment import assess
+from tutor_dialogue import dialogue
+from tutor_controls import scene_command, offer_confirmation, practice_intro
 from hanzi_strokes import card_animation, import_gif, CACHE as STROKE_CACHE
 from pypinyin import pinyin, Style
 from pointing_motion import PointingRig
@@ -24,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCK = threading.Lock()
 RIG_LOCK = threading.Lock()
 LESSON_SESSION = None
+LESSON_OFFERS = {}
 @lru_cache(maxsize=1)
 def pointing_rig():
     return PointingRig()
@@ -101,6 +105,7 @@ def publish_card(card,revealed=(),pointing=None,play_strokes=None):
     previous_path=ROOT/'reports/board-live-state.json'
     previous=json.loads(previous_path.read_text()) if previous_path.exists() else {}
     state=publish(card_image(card,revealed,pointing),'card')
+    state['char']=card['char']
     try:
         meta=card_animation(card)
         if meta['count']!=card['strokes']:raise ValueError(f'标准笔顺有{meta["count"]}画，请先修正卡片笔画数')
@@ -132,6 +137,18 @@ class Handler(BaseHTTPRequestHandler):
         raw=json.dumps(data,ensure_ascii=False).encode(); self.send_response(status); self.send_header('Content-Type','application/json; charset=utf-8'); self.send_header('Content-Length',str(len(raw))); self.end_headers(); self.wfile.write(raw)
     def do_GET(self):
         url=urlparse(self.path)
+        if url.path=='/projection':
+            raw=(ROOT/'web/projection.html').read_bytes();self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw);return
+        if url.path=='/api/projection':
+            path=ROOT/'reports/board-live-state.json'
+            return self.reply(json.loads(path.read_text()) if path.exists() else {})
+        if url.path.startswith('/board-assets/'):
+            name=url.path.removeprefix('/board-assets/')
+            if not name.startswith('board-live-') or Path(name).name!=name or not name.endswith('.png'):
+                return self.reply({'error':'黑板画面不存在'},404)
+            path=ROOT/'assets/textures'/name
+            if not path.is_file():return self.reply({'error':'黑板画面不存在'},404)
+            raw=path.read_bytes();self.send_response(200);self.send_header('Content-Type','image/png');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw);return
         if url.path=='/api/pinyin':
             try:return self.reply({'readings':readings(parse_qs(url.query).get('char',[''])[0])})
             except ValueError as error:return self.reply({'error':str(error)},400)
@@ -171,6 +188,98 @@ class Handler(BaseHTTPRequestHandler):
             size=int(self.headers.get('Content-Length','0'))
             if not 0<size<4_100_000: raise ValueError('请求大小不正确')
             data=json.loads(self.rfile.read(size))
+            if self.path=='/api/dialogue':
+                c=BY_CHAR[data['char']]
+                answer=str(data.get('answer','')).strip()[:120]
+                if not answer:raise ValueError('先写下想对八界说的话吧')
+                practice=BY_CHAR.get(str(data.get('practice_char','')))
+                action=scene_command(answer,CARDS)
+                offer_reply=None
+                if not action and not practice and data.get('offer'):
+                    confirmation=offer_confirmation(answer)
+                    if confirmation is not None:
+                        with LOCK:offer=LESSON_OFFERS.pop(str(data['offer']),None)
+                        same_image=offer and offer['image']==hashlib.sha256(str(data.get('image','')).encode()).hexdigest()
+                        if not offer or offer['expires']<time.time() or not same_image or data.get('board_kind')!='write':
+                            offer_reply='黑板内容可能变了，让我重新认一认，再决定讲哪个字吧。'
+                        elif confirmation:
+                            action={'kind':'card','char':offer['char'],'teach':True}
+                        else:offer_reply='好呀，那我们先不讲。你可以继续写字，想听讲解时再告诉我。'
+                if offer_reply:
+                    result={'text':offer_reply,'dialogue':True,'advance':False,'correct':None,'clear_offer':True}
+                    if data.get('sound',True):
+                        try:result['audio']=synthesize(c['char'],{'id':'dialogue','speech':offer_reply})
+                        except Exception as error:result['audio_error']=str(error)
+                    return self.reply(result)
+                if action:
+                    with LOCK:LESSON_OFFERS.pop(str(data.get('offer','')),None)
+                    with LOCK:
+                        LESSON_SESSION=None
+                        atomic_state('lesson-command.json',{'id':str(time.time_ns()),'stop':True})
+                        if action['kind']=='write':
+                            practice=None if action.get('free') else practice or BY_CHAR.get(str(data.get('taught_char','')))
+                            board=publish(Image.new('RGB',(1650,1000),'#1d2f2e'),'handwriting')
+                            text='好呀，黑板已经擦干净了。你来写一个字，写好了告诉我，我来认一认。'
+                            result={'action':'write','practice_char':practice['char'] if practice else None}
+                            if practice:
+                                text=practice_intro(practice)
+                        else:
+                            selected=BY_CHAR[action['char']]
+                            board=publish_card(selected,play_strokes=False)
+                            text=f'好呀，已经换成“{selected["char"]}”了。'+('我们一起来认识它。' if action['teach'] else '你想先看看什么？')
+                            result={'action':'card','card':selected,'teach':action['teach']}
+                    result.update(text=text,board=board,dialogue=True,advance=False,correct=None)
+                    if data.get('sound',True):
+                        try:result['audio']=synthesize(c['char'],{'id':'dialogue','speech':text})
+                        except Exception as error:result['audio_error']=str(error)
+                    return self.reply(result)
+                step=None
+                if data.get('step'):
+                    with LOCK:
+                        if not data.get('session') or data['session']!=LESSON_SESSION:raise ValueError('讲解已停止，可以直接聊天或重新开始讲解')
+                    step=next((s for s in steps_for(c) if s['id']==data['step']),None)
+                    if not step:raise ValueError('讲解步骤不存在')
+                kind=data.get('board_kind','none')
+                if kind not in ['none','card','write']:raise ValueError('黑板状态无效')
+                image=decode(data['image']) if kind=='write' and data.get('image') else None
+                history=data.get('history',[])
+                if not isinstance(history,list):raise ValueError('对话历史无效')
+                result=dialogue(practice or c,answer,kind,history,step,image,practice=bool(practice))
+                recognized=result.get('recognized')
+                if result.get('practice_review'):
+                    result['clear_offer']=True
+                    with LOCK:LESSON_OFFERS.pop(str(data.get('offer','')),None)
+                elif recognized in BY_CHAR and image is not None and result.get('teach_requested'):
+                    selected=BY_CHAR[recognized]
+                    with LOCK:
+                        LESSON_SESSION=None
+                        LESSON_OFFERS.pop(str(data.get('offer','')),None)
+                        atomic_state('lesson-command.json',{'id':str(time.time_ns()),'stop':True})
+                        board=publish_card(selected,play_strokes=False)
+                    result.update(action='card',card=selected,teach=True,board=board,clear_offer=True,
+                                  text=f'这个看起来是“{recognized}”，我们一起来认识它。')
+                    step=None
+                elif recognized in BY_CHAR and image is not None:
+                    offer_token=secrets.token_urlsafe(24)
+                    with LOCK:
+                        for old in list(LESSON_OFFERS):
+                            if LESSON_OFFERS[old]['expires']<time.time() or len(LESSON_OFFERS)>=128:LESSON_OFFERS.pop(old,None)
+                        LESSON_OFFERS.pop(str(data.get('offer','')),None)
+                        LESSON_OFFERS[offer_token]={'char':recognized,'expires':time.time()+600,
+                                                   'image':hashlib.sha256(str(data['image']).encode()).hexdigest()}
+                    result['offer']=offer_token
+                elif recognized:
+                    result['clear_offer']=True
+                    if len(recognized)==1:
+                        result['text']=f'这个看起来是“{recognized}”，不过还没有它的讲解卡片。可以先添加卡片，再来一起学。'
+                if data.get('sound',True):
+                    try:result['audio']=synthesize(c['char'],{'id':'dialogue','speech':result['text']})
+                    except Exception as error:result['audio_error']=str(error)
+                if step:
+                    with LOCK:
+                        if data['session']!=LESSON_SESSION:raise ValueError('讲解已停止，可以直接聊天或重新开始讲解')
+                        if result['show_strokes']:result['board']=publish_card(c,data.get('revealed',[]),step)
+                return self.reply(result)
             if self.path=='/api/lesson':
                 c=BY_CHAR[data['char']]
                 with LOCK: LESSON_SESSION=str(time.time_ns())
