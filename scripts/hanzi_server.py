@@ -22,12 +22,20 @@ from hanzi_strokes import card_animation, import_gif, CACHE as STROKE_CACHE
 from pypinyin import pinyin, Style
 from pointing_motion import PointingRig
 from lesson_voice import synthesize, AUDIO, RECORDINGS
+from child_attention import REMINDERS
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = threading.Lock()
 RIG_LOCK = threading.Lock()
 LESSON_SESSION = None
 LESSON_OFFERS = {}
+
+def child_sim_state():
+    path=ROOT/'reports/child-sim-state.json'
+    try:state=json.loads(path.read_text())
+    except (OSError,ValueError):return {'available':False}
+    return {**state,'available':0 <= time.time()-state.get('updated',0) < 4.}
+
 @lru_cache(maxsize=1)
 def pointing_rig():
     return PointingRig()
@@ -137,6 +145,16 @@ class Handler(BaseHTTPRequestHandler):
         raw=json.dumps(data,ensure_ascii=False).encode(); self.send_response(status); self.send_header('Content-Type','application/json; charset=utf-8'); self.send_header('Content-Length',str(len(raw))); self.end_headers(); self.wfile.write(raw)
     def do_GET(self):
         url=urlparse(self.path)
+        if url.path=='/api/child-state':return self.reply(child_sim_state())
+        if url.path.startswith('/attention-audio/'):
+            name=url.path.removeprefix('/attention-audio/')
+            if Path(name).name!=name or Path(name).stem not in REMINDERS or Path(name).suffix not in ['.mp3','.wav']:
+                return self.reply({'error':'提醒录音不存在'},404)
+            path=ROOT/'assets/attention-audio'/name
+            if not path.is_file():return self.reply({'error':'提醒录音未准备'},404)
+            raw=path.read_bytes();self.send_response(200)
+            self.send_header('Content-Type','audio/mpeg' if path.suffix=='.mp3' else 'audio/wav')
+            self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw);return
         if url.path=='/projection':
             raw=(ROOT/'web/projection.html').read_bytes();self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw);return
         if url.path=='/api/projection':
@@ -175,7 +193,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path=='/api/sim-state':
             path=ROOT/'reports/lesson-sim-state.json'
             return self.reply(json.loads(path.read_text()) if path.exists() else {})
-        if url.path in ['/lesson.js','/strokes.js']:
+        if url.path in ['/lesson.js','/strokes.js','/child.js']:
             raw=(ROOT/'web'/url.path[1:]).read_bytes();self.send_response(200);self.send_header('Cache-Control','no-store');self.send_header('Content-Type','text/javascript; charset=utf-8');self.end_headers();self.wfile.write(raw);return
         if self.path=='/api/cards': return self.reply(CARDS)
         if self.path=='/api/stats': return self.reply(stats())
@@ -188,6 +206,25 @@ class Handler(BaseHTTPRequestHandler):
             size=int(self.headers.get('Content-Length','0'))
             if not 0<size<4_100_000: raise ValueError('请求大小不正确')
             data=json.loads(self.rfile.read(size))
+            if self.path=='/api/child-command':
+                state=child_sim_state()
+                if not state['available']:raise ValueError('小孩仿真尚未运行，请启动或重启 Isaac Sim')
+                action=data.get('action')
+                if action not in ['eyes_closed','looking_away','running','reset','auto_on','auto_off']:
+                    raise ValueError('未知小孩行为')
+                command={'id':secrets.token_hex(12),'time':time.time(),'run_id':state['run_id'],'action':action}
+                with LOCK:atomic_state('child-command.json',command)
+                return self.reply({'accepted':True,'command':command})
+            if self.path=='/api/child-reminder':
+                issue=data.get('issue')
+                if issue not in REMINDERS:raise ValueError('未知提醒类型')
+                voice=None
+                for extension in ['.mp3','.wav']:
+                    name=issue+extension
+                    if (ROOT/'assets/attention-audio'/name).is_file():
+                        voice={'url':'/attention-audio/'+name,'note':'本地课堂提醒录音，无需在线合成'}
+                        break
+                return self.reply({'text':REMINDERS[issue],'audio':voice})
             if self.path=='/api/dialogue':
                 c=BY_CHAR[data['char']]
                 answer=str(data.get('answer','')).strip()[:120]

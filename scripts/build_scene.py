@@ -277,6 +277,12 @@ def main():
     textures()
     b = Builder()
     b.room()
+    from child_avatar import ChildAvatar
+    from child_attention import ChildAttention
+    child_cfg = {**CFG.get('child', {}), 'board': CFG['board_center'][:2]}
+    child = ChildAttention(child_cfg)
+    ChildAvatar(b.stage, child.home, child.zone_radius).update(child.snapshot(), 0.)
+    b.camera('/World/Cameras/ChildCloseup', (2.5, 1.3, 1.75), (.85, -.85, .8), 40)
     report = b.robot(expand_urdf())
     b.stage.GetRootLayer().Save()
     report.update({"scene": str(SCENE), "mode": CFG["mode"], "runtime_validation_report": "reports/isaac-runtime.json"})

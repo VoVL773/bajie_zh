@@ -12,7 +12,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--headless", action="store_true")
 parser.add_argument("--frames", type=int, default=0, help="0: keep GUI open")
 parser.add_argument("--capture", action="store_true", help="Save an actual Isaac viewport image")
-parser.add_argument("--camera", default="Overview", choices=["Overview","GripCloseup","ArmCloseup","BoardCloseup"])
+parser.add_argument("--camera", default="Overview", choices=["Overview","GripCloseup","ArmCloseup","BoardCloseup","ChildCloseup"])
 parser.add_argument("--capture-name", default="isaac-scene.png")
 args = parser.parse_args()
 if args.headless and args.frames <= 0:
@@ -46,7 +46,7 @@ try:
     if viewport:
         viewport.set_active_camera("/World/Cameras/"+args.camera)
         viewport.set_texture_resolution((1280, 720))
-    print("SCENE_LOADED: static layout; no dynamic robot controller", flush=True)
+    print("SCENE_LOADED: kinematic robot and child; no PhysX dynamics", flush=True)
     from pointing_motion import PointingRig
     rig = PointingRig()
     live_q = dict(rig.home)
@@ -54,6 +54,26 @@ try:
     last_command = None
     motion = None
     motion_reported = False
+    from child_attention import ChildAttention
+    from child_avatar import ChildAvatar
+    # Runtime child lives in the session layer; reopening a scene never duplicates it.
+    stage.SetEditTarget(stage.GetSessionLayer())
+    child_sim = ChildAttention({**rig.cfg.get('child', {}), 'board': rig.cfg['board_center'][:2]}, time.monotonic())
+    avatar = ChildAvatar(stage, child_sim.home, child_sim.zone_radius)
+    last_child_command = None
+    last_child_report = 0.
+    last_child_episode = 0
+    child_state = child_sim.snapshot()
+    child_window = None
+    try:
+        import omni.ui as ui
+        child_window = ui.Window('Child attention monitor', width=340, height=140)
+        with child_window.frame:
+            with ui.VStack(spacing=6):
+                child_label = ui.Label('Child: attentive', word_wrap=True)
+                child_hint = ui.Label('Green zone = listening position\nSimulation state rules; no camera inference', word_wrap=True)
+    except ImportError:
+        child_label = child_hint = None
     def set_transform(prim, matrix):
         xf = UsdGeom.Xformable(prim)
         ops = xf.GetOrderedXformOps()
@@ -94,6 +114,35 @@ try:
     overlay.CreateVisibilityAttr().Set(UsdGeom.Tokens.invisible)
     frames=0;live_texture=None;live_stroke=None;last_animation_status=None;board_state={};last_board_updated=None;seen_stroke_frames=set()
     while app.is_running() and (args.frames == 0 or frames < args.frames):
+        now = time.monotonic()
+        child_command = ROOT/'reports/child-command.json'
+        if frames % 3 == 0 and child_command.exists():
+            try:
+                incoming = json.loads(child_command.read_text())
+                if incoming['id'] != last_child_command:
+                    last_child_command = incoming['id']
+                    if incoming.get('run_id') == child_sim.run_id and 0 <= time.time()-incoming['time'] < 5.:
+                        child_sim.command(incoming['action'], now)
+            except (OSError, ValueError, KeyError) as error:
+                print('CHILD_COMMAND_ERROR: '+str(error), flush=True)
+        child_state = child_sim.update(now)
+        avatar.update(child_state, now)
+        if child_state['intervening'] and motion:
+            motion_status(motion['command'], 'attention_paused')
+            motion = None
+        if child_sim.episode != last_child_episode:
+            last_child_episode = child_sim.episode
+            print('CHILD_REMINDER: '+str(child_sim.reminder), flush=True)
+        if now-last_child_report >= .2:
+            last_child_report = now
+            dest = ROOT/'reports/child-sim-state.json'
+            tmp = dest.with_suffix('.tmp')
+            tmp.write_text(json.dumps({**child_state, 'updated': time.time()}, ensure_ascii=False))
+            tmp.replace(dest)
+            if child_label is not None:
+                child_label.text = 'Child: '+child_sim.phase+' / '+(child_sim.issue or child_sim.behavior)
+                child_hint.text = ('Robot: STOP and remind; wait for child to return.' if child_state['intervening']
+                                   else 'Robot: ready to teach.\nGreen zone = listening position')
         if frames % 3 == 0:
             state_file=ROOT/'reports/board-live-state.json'
             if state_file.exists():
@@ -139,6 +188,9 @@ try:
                         if cmd.get('stop'):
                             motion=None
                             motion_status(cmd,'stopped')
+                        elif child_state['intervening']:
+                            motion = None
+                            motion_status(cmd, 'attention_paused')
                         else:
                             try:
                                 route=rig.plan_motion(live_q,live_x,cmd['pose'])
@@ -174,6 +226,7 @@ try:
             report = {"isaac_version": importlib.metadata.version("isaacsim"),
                       "stage_loaded": True, "render_updates": frames,
                       "robot_dynamics": False, "ocr": False, "kinematic_pointing": True,
+                      "child_attention": True, "child_perception": "simulation_state_rules",
                       "stage": str(scene)}
             (ROOT / "reports/isaac-runtime.json").write_text(json.dumps(report, indent=2))
     if args.capture:

@@ -9,3 +9,5 @@ reports/board-live-state.*
 reports/screen-live-state.*
 reports/handwriting-samples/
 reports/handwriting-tests.jsonl
+reports/child-command.*
+reports/child-sim-state.*

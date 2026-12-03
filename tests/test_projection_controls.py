@@ -6,6 +6,7 @@ import shutil
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import urllib.request
 from pathlib import Path
@@ -124,5 +125,26 @@ class ProjectionTests(unittest.TestCase):
         self.assertIn('短横',practice_intro(cards['天']))
         self.assertIn('竖钩',practice_intro(cards['水']))
         self.assertNotIn('短横',practice_intro(cards['水']))
+    def test_child_commands_require_live_simulator_and_are_scoped_to_run(self):
+        self.assertFalse(json.loads(self.get('/api/child-state'))['available'])
+        request=urllib.request.Request(self.url+'/api/child-command',data=b'{"action":"running"}',headers={'Content-Type':'application/json'})
+        with self.assertRaises(urllib.error.HTTPError) as error:urllib.request.urlopen(request)
+        self.assertEqual(error.exception.code,400)
+        state={'updated':time.time(),'run_id':'new-run'}
+        (self.root/'reports/child-sim-state.json').write_text(json.dumps(state))
+        with urllib.request.urlopen(request) as response:r=json.load(response)
+        command=json.loads((self.root/'reports/child-command.json').read_text())
+        self.assertTrue(r['accepted']);self.assertEqual(command['run_id'],'new-run')
+        self.assertEqual(command['action'],'running')
+        state['updated']=time.time()-10
+        (self.root/'reports/child-sim-state.json').write_text(json.dumps(state))
+        self.assertFalse(json.loads(self.get('/api/child-state'))['available'])
+    def test_child_reminder_does_not_call_online_tts(self):
+        audio=self.root/'assets/attention-audio';audio.mkdir()
+        (audio/'running.mp3').write_bytes(b'ID3-local-reminder')
+        request=urllib.request.Request(self.url+'/api/child-reminder',data=b'{"issue":"running"}',headers={'Content-Type':'application/json'})
+        with patch.object(server,'synthesize',side_effect=AssertionError('Must use prepared local reminder')):
+            with urllib.request.urlopen(request) as response:r=json.load(response)
+        self.assertEqual(self.get(r['audio']['url']),b'ID3-local-reminder')
 
 if __name__=='__main__':unittest.main()

@@ -43,6 +43,7 @@ env -u PYTHONPATH .venv/bin/python scripts/hanzi_server.py
 
 ## 当前功能
 
+- 仿真中新增卡通小孩：偶尔闭眼走神、转头或跑开；规则检测后暂停讲解、播放本地提醒，小孩归位后恢复当前句。字卡页面可手动触发行为；这是仿真状态检测和运动学动画，尚非摄像头注意力识别。详见 [仿真小孩与课堂提醒](docs/仿真小孩与课堂提醒.md)。
 - 内置 12 张卡片，另有已保存的自定义“天”卡片。
 - 新建卡片时提供汉字、笔画 GIF、笔画数、组词、解释、场景问题、开放参考答案；拼音自动带声调，多音字可点选或手动修改。
 - GIF 最大 3 MB，必须为多帧 GIF。程序验证格式，不自动核实上传内容的笔顺正确性。
@@ -65,6 +66,7 @@ env -u PYTHONPATH .venv/bin/python scripts/hanzi_server.py
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m unittest discover -s tests -v
+node --test tests/test_lesson_attention.js
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/validate_scene.py
 ```
 

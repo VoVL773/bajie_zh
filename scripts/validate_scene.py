@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parents[1]
 stage = Usd.Stage.Open(str(root / "scenes/learning_corner.usda"))
 assert stage and UsdGeom.GetStageUpAxis(stage) == "Z"
 assert UsdGeom.GetStageMetersPerUnit(stage) == 1.0
-for path in ["/World/Bajie", "/World/Blackboard",
+for path in ["/World/Bajie", "/World/Blackboard", "/World/Child", "/World/ChildChair",
              "/World/Cameras/Overview", "/World/Cameras/RobotBoardView"]:
     assert stage.GetPrimAtPath(path), f"Missing {path}"
 for path in ["/World/SmartScreen", "/World/ScreenStand", "/World/Desk"]:

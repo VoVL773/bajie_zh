@@ -2,18 +2,18 @@
   "joint_positions": {
     "lift_joint": 0.18,
     "pitch_joint": 0.82,
-    "joint1": 1.477206549386169,
-    "joint2": 1.0322800338564326,
-    "joint3": 1.5484436540243212,
-    "joint4": 1.700566901223902,
-    "joint5": -0.9708707877949971,
+    "joint1": 1.4815798754396725,
+    "joint2": 1.0307988238128503,
+    "joint3": 1.548585731846648,
+    "joint4": 1.6995052577450442,
+    "joint5": -0.9699098405776944,
     "joint6": 0.05825386705613584,
     "arm_finger_joint1": 0.075,
     "arm_finger_joint2": 0.075
   },
-  "base_x": -1.0499999999999998,
+  "base_x": -1.0499516172300198,
   "proxy_collision": {
-    "minimum_proxy_clearance_m": 0.049878899630730014,
+    "minimum_proxy_clearance_m": 0.04990780239981759,
     "closest_links": [
       "arm2_link",
       "arm_base_link"
@@ -22,16 +22,16 @@
     "method": "URDF boxes / enclosing cylinder boxes, adjacent contacts excluded"
   },
   "pointer_tip": [
-    -0.27999986958194256,
-    0.7800000411971623,
-    1.2300003640841153
+    -0.2800000000483332,
+    0.7799999999775157,
+    1.2300000001293792
   ],
   "target": [
     -0.28,
     0.78,
     1.23
   ],
-  "endpoint_fit_error_m": 3.8892585270661957e-07,
+  "endpoint_fit_error_m": 1.3993073989386426e-10,
   "robot_link_count": 32,
   "collision_validated": false,
   "camera_note": "RobotBoardView is aimed for preview, not calibrated optical extrinsics",

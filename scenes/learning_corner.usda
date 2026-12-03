@@ -130,6 +130,136 @@ def Xform "World"
                 float2 outputs:result
             }
         }
+
+        def Material "Child_skin"
+        {
+            token outputs:surface.connect = </World/Looks/Child_skin/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.95, 0.67, 0.44)
+                float inputs:roughness = 0.65
+                token outputs:surface
+            }
+        }
+
+        def Material "Child_shirt"
+        {
+            token outputs:surface.connect = </World/Looks/Child_shirt/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.96, 0.53, 0.12)
+                float inputs:roughness = 0.65
+                token outputs:surface
+            }
+        }
+
+        def Material "Child_pants"
+        {
+            token outputs:surface.connect = </World/Looks/Child_pants/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.12, 0.3, 0.52)
+                float inputs:roughness = 0.65
+                token outputs:surface
+            }
+        }
+
+        def Material "Child_hair"
+        {
+            token outputs:surface.connect = </World/Looks/Child_hair/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.09, 0.055, 0.025)
+                float inputs:roughness = 0.65
+                token outputs:surface
+            }
+        }
+
+        def Material "Child_white"
+        {
+            token outputs:surface.connect = </World/Looks/Child_white/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.95, 0.96, 0.9)
+                float inputs:roughness = 0.65
+                token outputs:surface
+            }
+        }
+
+        def Material "Child_eye"
+        {
+            token outputs:surface.connect = </World/Looks/Child_eye/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.04, 0.04, 0.035)
+                float inputs:roughness = 0.65
+                token outputs:surface
+            }
+        }
+
+        def Material "Child_green"
+        {
+            token outputs:surface.connect = </World/Looks/Child_green/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.16, 0.65, 0.32)
+                float inputs:roughness = 0.65
+                token outputs:surface
+            }
+        }
+
+        def Material "Child_red"
+        {
+            token outputs:surface.connect = </World/Looks/Child_red/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.95, 0.12, 0.06)
+                float inputs:roughness = 0.65
+                token outputs:surface
+            }
+        }
+
+        def Material "Child_amber"
+        {
+            token outputs:surface.connect = </World/Looks/Child_amber/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 0.65, 0.05)
+                float inputs:roughness = 0.65
+                token outputs:surface
+            }
+        }
+
+        def Material "Child_chair"
+        {
+            token outputs:surface.connect = </World/Looks/Child_chair/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.42, 0.25, 0.12)
+                float inputs:roughness = 0.65
+                token outputs:surface
+            }
+        }
     }
 
     def "Room"
@@ -457,12 +587,21 @@ def Xform "World"
             uniform token[] xformOpOrder = ["xformOp:transform"]
         }
 
+        def Camera "ChildCloseup"
+        {
+            float2 clippingRange = (0.01, 100)
+            float focalLength = 40
+            float horizontalAperture = 36
+            matrix4d xformOp:transform = ( (-0.7933093260902776, 0.6088187851390503, 0, 0), (-0.20139583616841092, -0.26242487743156573, 0.9437017012165729, 0), (0.5745433232683292, 0.7486473606223684, 0.33079767097267443, -0), (2.5000000000000004, 1.2999999999999998, 1.7499999999999996, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
         def Camera "GripCloseup"
         {
             float2 clippingRange = (0.01, 100)
             float focalLength = 48
             float horizontalAperture = 36
-            matrix4d xformOp:transform = ( (0.7893522173763263, 0.6139406135149205, 0, 0), (-0.24656448378672144, 0.3170114791543561, 0.915810939779251, -0), (0.5622535302317492, -0.722897396012249, 0.40160966445124946, 0), (-0.03437324573726354, 0.09908894338383573, 1.1450581851090207, 1) )
+            matrix4d xformOp:transform = ( (0.7893522173763262, 0.6139406135149204, 0, 0), (-0.24656448378672133, 0.317011479154356, 0.915810939779251, -0), (0.5622535302317492, -0.722897396012249, 0.40160966445124935, 0), (-0.03473870078346947, 0.09957515426831492, 1.14483706207058, 0.9999999999999998) )
             uniform token[] xformOpOrder = ["xformOp:transform"]
         }
 
@@ -471,7 +610,7 @@ def Xform "World"
             float2 clippingRange = (0.01, 100)
             float focalLength = 48
             float horizontalAperture = 36
-            matrix4d xformOp:transform = ( (0.8454889030309714, 0.5339929913879817, -2.7755575615628914e-17, 0), (-0.15881031773014664, 0.2514496697393989, 0.9547525054014769, -0), (0.5098311463945048, -0.807232648457966, 0.29740150206346117, 0), (0.35, -1.75, 1.5500000000000003, 1) )
+            matrix4d xformOp:transform = ( (0.8454986235004901, 0.5339776003342993, 0, 0), (-0.15880740468798732, 0.2514551958383971, 0.9547515345377242, -0), (0.5098159333279437, -0.8072411082366263, 0.2974046188240203, 0), (0.3499999999999999, -1.75, 1.5499999999999998, 1) )
             uniform token[] xformOpOrder = ["xformOp:transform"]
         }
 
@@ -480,15 +619,403 @@ def Xform "World"
             float2 clippingRange = (0.01, 100)
             float focalLength = 18
             float horizontalAperture = 36
-            matrix4d xformOp:transform = ( (0.5220223889311714, -0.8529317824155652, 0, 0), (-0.13678934296114773, -0.0837195905523341, 0.9870560803774056, 0), (-0.8418915019804218, -0.5152653730876514, -0.16037547876777472, 0), (-1.0634720086706244, 0.16851839741735733, 0.9878900000000003, 1) )
+            matrix4d xformOp:transform = ( (0.52203889107269, -0.8529216823411139, -1.387778780781445e-17, 0), (-0.13679193605953227, -0.08372481563863546, 0.9870552778215417, 0), (-0.841880848123225, -0.5152812426614036, -0.160380418145853, 0), (-1.063423625900644, 0.16851839741735716, 0.98789, 1) )
             uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+    }
+
+    def Xform "Child"
+    {
+        float xformOp:rotateZ = 25.201124
+        double3 xformOp:translate = (0.85, -0.85, -0.22)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+
+        def Cube "Torso" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </World/Looks/Child_shirt>
+            double size = 1
+            float3 xformOp:scale = (0.3, 0.19, 0.37)
+            double3 xformOp:translate = (0, 0, 0.68)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Sphere "Neck" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </World/Looks/Child_skin>
+            double radius = 0.5
+            float3 xformOp:scale = (0.09, 0.09, 0.1)
+            double3 xformOp:translate = (0, 0, 0.92)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Xform "Head"
+        {
+            float xformOp:rotateZ = 0
+            double3 xformOp:translate = (0, 0, 1.07)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+
+            def Sphere "Face" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Looks/Child_skin>
+                double radius = 0.5
+                float3 xformOp:scale = (0.3, 0.27, 0.32)
+                double3 xformOp:translate = (0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Sphere "Hair" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Looks/Child_hair>
+                double radius = 0.5
+                float3 xformOp:scale = (0.31, 0.25, 0.15)
+                double3 xformOp:translate = (0, -0.025, 0.105)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Sphere "Nose" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Looks/Child_skin>
+                double radius = 0.5
+                float3 xformOp:scale = (0.045, 0.045, 0.055)
+                double3 xformOp:translate = (0, 0.139, -0.02)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Sphere "LeftEyeWhite" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Looks/Child_white>
+                double radius = 0.5
+                token visibility = "inherited"
+                float3 xformOp:scale = (0.075, 0.028, 0.058)
+                double3 xformOp:translate = (-0.065, 0.122, 0.025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Sphere "LeftEye" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Looks/Child_eye>
+                double radius = 0.5
+                token visibility = "inherited"
+                float3 xformOp:scale = (0.032, 0.018, 0.038)
+                double3 xformOp:translate = (-0.065, 0.14, 0.025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "LeftClosedEye" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Looks/Child_eye>
+                double size = 1
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.07, 0.014, 0.009)
+                double3 xformOp:translate = (-0.065, 0.14, 0.025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Sphere "RightEyeWhite" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Looks/Child_white>
+                double radius = 0.5
+                token visibility = "inherited"
+                float3 xformOp:scale = (0.075, 0.028, 0.058)
+                double3 xformOp:translate = (0.065, 0.122, 0.025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Sphere "RightEye" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Looks/Child_eye>
+                double radius = 0.5
+                token visibility = "inherited"
+                float3 xformOp:scale = (0.032, 0.018, 0.038)
+                double3 xformOp:translate = (0.065, 0.14, 0.025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cube "RightClosedEye" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Looks/Child_eye>
+                double size = 1
+                token visibility = "invisible"
+                float3 xformOp:scale = (0.07, 0.014, 0.009)
+                double3 xformOp:translate = (0.065, 0.14, 0.025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+
+        def Xform "LeftLeg"
+        {
+            float xformOp:rotateX = 90
+            double3 xformOp:translate = (-0.105, 0, 0.5)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+
+            def Cube "Leg" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Looks/Child_pants>
+                double size = 1
+                float3 xformOp:scale = (0.1, 0.12, 0.22)
+                double3 xformOp:translate = (0, 0, -0.11)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Xform "Knee"
+            {
+                float xformOp:rotateX = -90
+                double3 xformOp:translate = (0, 0, -0.22)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+
+                def Cube "Shin" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </World/Looks/Child_pants>
+                    double size = 1
+                    float3 xformOp:scale = (0.09, 0.11, 0.21)
+                    double3 xformOp:translate = (0, 0, -0.105)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+
+                def Cube "Shoe" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </World/Looks/Child_white>
+                    double size = 1
+                    float3 xformOp:scale = (0.13, 0.22, 0.09)
+                    double3 xformOp:translate = (0, 0.035, -0.235)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+            }
+        }
+
+        def Xform "LeftArm"
+        {
+            float xformOp:rotateX = -0
+            double3 xformOp:translate = (-0.19949999999999998, 0, 0.83)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+
+            def Cube "Arm" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Looks/Child_shirt>
+                double size = 1
+                float3 xformOp:scale = (0.08, 0.09, 0.3)
+                double3 xformOp:translate = (0, 0, -0.15)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Sphere "Hand" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Looks/Child_skin>
+                double radius = 0.5
+                float3 xformOp:scale = (0.085, 0.085, 0.09)
+                double3 xformOp:translate = (0, 0, -0.32)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+
+        def Xform "RightLeg"
+        {
+            float xformOp:rotateX = 90
+            double3 xformOp:translate = (0.105, 0, 0.5)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+
+            def Cube "Leg" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Looks/Child_pants>
+                double size = 1
+                float3 xformOp:scale = (0.1, 0.12, 0.22)
+                double3 xformOp:translate = (0, 0, -0.11)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Xform "Knee"
+            {
+                float xformOp:rotateX = -90
+                double3 xformOp:translate = (0, 0, -0.22)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+
+                def Cube "Shin" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </World/Looks/Child_pants>
+                    double size = 1
+                    float3 xformOp:scale = (0.09, 0.11, 0.21)
+                    double3 xformOp:translate = (0, 0, -0.105)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+
+                def Cube "Shoe" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </World/Looks/Child_white>
+                    double size = 1
+                    float3 xformOp:scale = (0.13, 0.22, 0.09)
+                    double3 xformOp:translate = (0, 0.035, -0.235)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+            }
+        }
+
+        def Xform "RightArm"
+        {
+            float xformOp:rotateX = 0
+            double3 xformOp:translate = (0.19949999999999998, 0, 0.83)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
+
+            def Cube "Arm" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Looks/Child_shirt>
+                double size = 1
+                float3 xformOp:scale = (0.08, 0.09, 0.3)
+                double3 xformOp:translate = (0, 0, -0.15)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Sphere "Hand" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </World/Looks/Child_skin>
+                double radius = 0.5
+                float3 xformOp:scale = (0.085, 0.085, 0.09)
+                double3 xformOp:translate = (0, 0, -0.32)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+
+        def Sphere "AttentionLight" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </World/Looks/Child_green>
+            double radius = 0.5
+            float3 xformOp:scale = (0.09, 0.09, 0.09)
+            double3 xformOp:translate = (0, 0, 1.36)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+
+    def Cylinder "ChildListeningZone" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double height = 0.006
+        rel material:binding = </World/Looks/Child_green>
+        double radius = 0.5
+        double3 xformOp:translate = (0.85, -0.85, 0.004)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Xform "ChildChair"
+    {
+        float xformOp:rotateZ = 25.201124
+        double3 xformOp:translate = (0.85, -0.85, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+
+        def Cube "Seat" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </World/Looks/Child_chair>
+            double size = 1
+            float3 xformOp:scale = (0.42, 0.38, 0.05)
+            double3 xformOp:translate = (0, -0.015, 0.205)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Back" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </World/Looks/Child_chair>
+            double size = 1
+            float3 xformOp:scale = (0.42, 0.045, 0.55)
+            double3 xformOp:translate = (0, -0.205, 0.49)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Leg0" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </World/Looks/Child_chair>
+            double size = 1
+            float3 xformOp:scale = (0.045, 0.045, 0.18)
+            double3 xformOp:translate = (-0.16, -0.15, 0.09)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Leg1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </World/Looks/Child_chair>
+            double size = 1
+            float3 xformOp:scale = (0.045, 0.045, 0.18)
+            double3 xformOp:translate = (0.16, -0.15, 0.09)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Leg2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </World/Looks/Child_chair>
+            double size = 1
+            float3 xformOp:scale = (0.045, 0.045, 0.18)
+            double3 xformOp:translate = (-0.16, 0.13, 0.09)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Leg3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </World/Looks/Child_chair>
+            double size = 1
+            float3 xformOp:scale = (0.045, 0.045, 0.18)
+            double3 xformOp:translate = (0.16, 0.13, 0.09)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
     }
 
     def Xform "Bajie"
     {
         custom string teaching:mode = "visual_kinematic_only"
-        matrix4d xformOp:transform = ( (0.7660444431189781, 0.6427876096865394, 0, 0), (-0.6427876096865394, 0.7660444431189781, 0, 0), (0, 0, 1, 0), (-1.0499999999999998, 0.05, 0, 1) )
+        matrix4d xformOp:transform = ( (0.7660444431189781, 0.6427876096865394, 0, 0), (-0.6427876096865394, 0.7660444431189781, 0, 0), (0, 0, 1, 0), (-1.0499516172300198, 0.05, 0, 1) )
         uniform token[] xformOpOrder = ["xformOp:transform"]
 
         def Xform "base_footprint"
@@ -974,7 +1501,7 @@ def Xform "World"
 
                             def Xform "arm1_link"
                             {
-                                matrix4d xformOp:transform = ( (0.00002832677136022088, -3.651322850578669e-8, 0.9999999995987966, 0), (-0.995623672153543, 0.09345321103046349, 0.00002820621641168231, 0), (-0.09345321099399963, -0.9956236725530861, 0.0000026108743070912982, 0), (0, 0, 0.141802, 1) )
+                                matrix4d xformOp:transform = ( (0.00002832677136022088, -3.651322850578669e-8, 0.9999999995987966, 0), (-0.9960228510887364, 0.08909814427273745, 0.000028217364844568142, 0), (-0.08909814423802125, -0.9960228514884353, 0.0000024874947514750186, 0), (0, 0, 0.141802, 1) )
                                 uniform token[] xformOpOrder = ["xformOp:transform"]
 
                                 def Xform "Visual0"
@@ -997,7 +1524,7 @@ def Xform "World"
 
                                 def Xform "arm2_link"
                                 {
-                                    matrix4d xformOp:transform = ( (0.5128628377867936, 0, 0.8584705642113053, 0), (0, 1, 0, 0), (-0.8584705642113053, 0, 0.5128628377867936, 0), (0.0427, -0.06, 0, 1) )
+                                    matrix4d xformOp:transform = ( (0.5141338499375337, 0, 0.857709965167952, 0), (0, 0.9999999999999999, 0, 0), (-0.857709965167952, 0, 0.5141338499375337, 0), (0.0427, -0.06, 0, 1) )
                                     uniform token[] xformOpOrder = ["xformOp:transform"]
 
                                     def Xform "Visual0"
@@ -1020,7 +1547,7 @@ def Xform "World"
 
                                     def Xform "arm3_link"
                                     {
-                                        matrix4d xformOp:transform = ( (0.022350811428129447, 0, -0.999750189411587, 0), (0, 1, 0, 0), (0.999750189411587, 0, 0.022350811428129447, 0), (0.3245, 0.0097, 0, 1) )
+                                        matrix4d xformOp:transform = ( (0.022208768873236973, 0, -0.999753354875659, 0), (0, 1, 0, 0), (0.999753354875659, 0, 0.022208768873236973, 0), (0.3245, 0.0097, 0, 1) )
                                         uniform token[] xformOpOrder = ["xformOp:transform"]
 
                                         def Xform "Visual0"
@@ -1043,7 +1570,7 @@ def Xform "World"
 
                                         def Xform "arm4_link"
                                         {
-                                            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, -0.1294066495563312, 0.9915916090057464, 0), (0, -0.9915916090057464, -0.1294066495563312, 0), (0.0754, 0.0503, 0, 1) )
+                                            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, -0.12835386006242927, 0.9917284339006693, 0), (0, -0.9917284339006693, -0.12835386006242927, 0), (0.0754, 0.0503, 0, 1) )
                                             uniform token[] xformOpOrder = ["xformOp:transform"]
 
                                             def Xform "Visual0"
@@ -1066,7 +1593,7 @@ def Xform "World"
 
                                             def Xform "arm5_link"
                                             {
-                                                matrix4d xformOp:transform = ( (0.5645810165144742, 0, -0.8253776564648956, 0), (0, 1, 0, 0), (0.8253776564648956, 0, 0.5645810165144742, 0), (0.3251, 0.0428, 0, 1) )
+                                                matrix4d xformOp:transform = ( (0.5653739000820552, 0, -0.824834742906727, 0), (0, 1, 0, 0), (0.824834742906727, 0, 0.5653739000820552, 0), (0.3251, 0.0428, 0, 1) )
                                                 uniform token[] xformOpOrder = ["xformOp:transform"]
 
                                                 def Xform "Visual0"

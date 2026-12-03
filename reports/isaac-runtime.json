@@ -5,5 +5,7 @@
   "robot_dynamics": false,
   "ocr": false,
   "kinematic_pointing": true,
+  "child_attention": true,
+  "child_perception": "simulation_state_rules",
   "stage": "/home/vovl773/dsh\u5de5\u4f5c\u533a/containers/bajie-dev/scenes/learning_corner.usda"
 }
