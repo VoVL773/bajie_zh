@@ -1,0 +1,72 @@
+{
+  "time": "2026-12-05T15:13:44.058520+08:00",
+  "checks": [
+    {
+      "name": "Python 语法检查",
+      "passed": true,
+      "files": 38
+    },
+    {
+      "name": "JS 语法：strokes.js",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 0.03
+    },
+    {
+      "name": "JS 语法：speech-input.js",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 0.03
+    },
+    {
+      "name": "JS 语法：lesson.js",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 0.03
+    },
+    {
+      "name": "JS 语法：handwriting.js",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 0.03
+    },
+    {
+      "name": "JS 语法：handwriting-sync.js",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 0.03
+    },
+    {
+      "name": "JS 语法：child.js",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 0.03
+    },
+    {
+      "name": "Python 自动化测试",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 14.67
+    },
+    {
+      "name": "JavaScript 自动化测试",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 0.11
+    },
+    {
+      "name": "USD 场景离线验证",
+      "passed": true,
+      "exit_code": 0,
+      "seconds": 0.47
+    },
+    {
+      "name": "Isaac Sim 60 帧",
+      "passed": true,
+      "exit_code": 0,
+      "completed_60_frames": true,
+      "seconds": 6.48
+    }
+  ],
+  "passed": true
+}

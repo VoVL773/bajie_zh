@@ -4,10 +4,10 @@ import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from tutor_dialogue import dialogue
-from hanzi_server import BY_CHAR
-from lesson_plan import steps_for
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from scripts.lesson.tutor_dialogue import dialogue
+from scripts.server.hanzi_server import BY_CHAR
+from scripts.lesson.lesson_plan import steps_for
 
 class DialogueTests(unittest.TestCase):
     def setUp(self):self.card=BY_CHAR['水']
@@ -36,7 +36,7 @@ class DialogueTests(unittest.TestCase):
         self.assertTrue(r['recognition_unavailable']);self.assertFalse(r['advance'])
     def test_teach_written_character_reads_image_without_chat_guess(self):
         def forbidden(*args):raise AssertionError('Must read handwriting before chatting')
-        for text in ['讲解我写的这个字','讲一下我写的字','教我这个字','讲讲黑板上的字']:
+        for text in ['讲解我写的这个字','讲一下我写的字','教我这个字','讲讲黑板上的字','讲讲家长写的字','讲一下妈妈写的字']:
             image=object();seen=[]
             def reader(value):seen.append(value);return '月','encoded',{}
             r=dialogue(self.card,text,'write',image=image,chat=forbidden,reader=reader)
@@ -45,16 +45,13 @@ class DialogueTests(unittest.TestCase):
     def test_teach_request_does_not_invent_missing_handwriting(self):
         r=dialogue(self.card,'讲解我写的这个字','write')
         self.assertIn('空',r['text']);self.assertNotIn('recognized',r)
-    def test_practice_teach_request_still_keeps_practice(self):
-        r=dialogue(self.card,'讲解我写的这个字','write',image=object(),practice=True,
-                   reader=lambda *_:('月','encoded',{}))
-        self.assertTrue(r['practice_review']);self.assertFalse(r['teach_requested'])
-    def test_practice_finished_never_invites_restart(self):
+    def test_parent_writing_is_recognized_without_selected_card_bias(self):
         for recognized in ['水','木']:
-            r=dialogue(self.card,'我写好了','write',image=object(),practice=True,reader=lambda *_:(recognized,'encoded',{}))
-            self.assertTrue(r['practice_review']);self.assertFalse(r['advance'])
-            self.assertNotIn('需要我讲解',r['text']);self.assertNotIn('action',r)
-            self.assertNotIn('offer',r)
+            r=dialogue(self.card,'家长写好了','write',image=object(),reader=lambda *_:(recognized,'encoded',{}))
+            self.assertEqual(r['recognized'],recognized)
+            self.assertIn('需要我讲解',r['text'])
+            self.assertNotIn('practice_review',r)
+            self.assertNotIn('练',r['text'])
     def test_wrong_stroke_answer_uses_existing_grader(self):
         step=next(s for s in steps_for(self.card) if s.get('question_index')==0)
         r=dialogue(self.card,'水有7画','card',step=step,chat=self.decision('answer','答对了！'))
@@ -67,5 +64,79 @@ class DialogueTests(unittest.TestCase):
         step=steps_for(self.card)[1]
         r=dialogue(self.card,'我跟着念完啦','card',step=step,chat=self.decision('ready'))
         self.assertTrue(r['correct']);self.assertTrue(r['advance'])
+
+    def test_exact_repetition_advances_without_model_routing(self):
+        def forbidden(*args):raise AssertionError('Exact follow-along must not depend on model routing')
+        card=BY_CHAR['月'];steps=steps_for(card)
+        for step,answers in [(steps[0],['月','月。']), (steps[1],['月','yuè','yue']),
+                             (steps[3],[card['words'][0]])]:
+            for answer in answers:
+                with self.subTest(step=step['id'],answer=answer):
+                    r=dialogue(card,answer,'card',step=step,chat=forbidden)
+                    self.assertTrue(r['correct']);self.assertTrue(r['advance']);self.assertFalse(r['dialogue'])
+
+    def test_repetition_does_not_skip_question_or_wrong_word(self):
+        card=BY_CHAR['月'];steps=steps_for(card)
+        for step,answer in [(steps[-2],'月'),(steps[3],'月'),(steps[1],'月是什么意思？')]:
+            r=dialogue(card,answer,'card',step=step,chat=self.decision('chat'))
+            self.assertFalse(r['advance']);self.assertTrue(r['dialogue'])
+
+    def test_word_choice_skips_the_word_already_answered(self):
+        card=BY_CHAR['月'];steps=steps_for(card)
+        for step,answer,target in [(steps[2],'月亮','word-1'),(steps[2],'我选月亮','word-1'),
+                                   (steps[3],'月亮','word-1'),(steps[4],'月光','question-0')]:
+            r=dialogue(card,answer,'card',step=step,chat=self.decision('chat'))
+            self.assertTrue(r['advance']);self.assertEqual(r['next_step'],target)
+
+    def test_natural_continue_expressions_are_not_model_dependent(self):
+        for answer in ['认识','还有','接着讲']:
+            r=dialogue(BY_CHAR['月'],answer,'card',step=steps_for(BY_CHAR['月'])[3],chat=self.decision('chat'))
+            self.assertTrue(r['advance']);self.assertFalse(r['dialogue'])
+
+    def test_life_followup_response_keeps_feedback_and_completed_word(self):
+        card=BY_CHAR['月'];history=[{'role':'user','content':'月亮'},
+            {'role':'assistant','content':'月亮可以用来组词。你知道晚上妈妈会看什么吗？'}]
+        def chat(messages,schema):
+            self.assertEqual(messages[-2],history[-1])
+            self.assertIn('lesson_goal',messages[0]['content'])
+            self.assertEqual(schema['properties']['kind']['enum'],['ready'])
+            return json.dumps({'kind':'ready','text':'妈妈看手机呀，我们接着看看月光。','completed_word':'月亮'},ensure_ascii=False)
+        r=dialogue(card,'会看手机','card',history,steps_for(card)[2],chat=chat)
+        self.assertTrue(r['advance']);self.assertEqual(r['next_step'],'word-1');self.assertIn('手机',r['text'])
+
+    def test_teacher_example_does_not_count_as_child_completion(self):
+        card=BY_CHAR['月'];step=steps_for(card)[2]
+        history=[{'role':'assistant','content':'可以组月亮，你认识吗？'}]
+        def chat(messages,schema):
+            self.assertIn('chat',schema['properties']['kind']['enum'])
+            return self.decision('chat')()
+        r=dialogue(card,'不认识','card',history,step,chat=chat)
+        self.assertFalse(r['advance'])
+
+    def test_new_help_request_keeps_completed_word_but_does_not_force_advance(self):
+        card=BY_CHAR['月'];step=steps_for(card)[2]
+        history=[{'role':'user','content':'月亮'}]
+        def chat(messages,schema):
+            self.assertIn('chat',schema['properties']['kind']['enum'])
+            return self.decision('chat','月光就是月亮照来的光。')()
+        r=dialogue(card,'月光是什么意思？','card',history,step,chat=chat)
+        self.assertFalse(r['advance'])
+        r=dialogue(card,'认识','card',history,step,chat=chat)
+        self.assertEqual(r['next_step'],'word-1')
+
+    def test_life_questions_can_still_be_asked(self):
+        r=dialogue(self.card,'妈妈喜欢喝水','card',step=steps_for(self.card)[0],
+            chat=self.decision('chat','妈妈平时喜欢用什么杯子喝水呢？'))
+        self.assertIn('什么杯子',r['text']);self.assertFalse(r['advance'])
+
+    def test_advancing_feedback_does_not_leave_a_new_unanswered_question(self):
+        card=BY_CHAR['月']
+        r=dialogue(card,'我跟着念完啦','card',step=steps_for(card)[1],
+            chat=self.decision('ready','读得很好，我们继续好吗？'))
+        self.assertTrue(r['advance']);self.assertNotIn('？',r['text'])
+
+    def test_continue_cannot_skip_a_formal_question(self):
+        r=dialogue(self.card,'还有','card',step=steps_for(self.card)[-2],chat=self.decision('answer'))
+        self.assertFalse(r['advance']);self.assertFalse(r['correct'])
 
 if __name__=='__main__':unittest.main()

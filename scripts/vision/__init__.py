@@ -1,0 +1,1 @@
+"""Bajie character classroom modules."""

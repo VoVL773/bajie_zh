@@ -12,16 +12,16 @@ import urllib.request
 from pathlib import Path
 from unittest.mock import patch
 from PIL import Image
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-import hanzi_server as server
-from tutor_controls import scene_command, offer_confirmation, practice_intro, handwriting_lesson_request
-from tutor_dialogue import dialogue
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import scripts.server.hanzi_server as server
+from scripts.lesson.tutor_controls import scene_command, offer_confirmation, handwriting_lesson_request
+from scripts.lesson.tutor_dialogue import dialogue
 
 class ProjectionTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name)
-        for d in ['reports','assets/textures','web']:(self.root/d).mkdir(parents=True)
-        shutil.copy2(server.ROOT/'web/projection.html',self.root/'web/projection.html')
+        for d in ['reports','assets/textures']:(self.root/d).mkdir(parents=True)
+        shutil.copytree(server.ROOT/'web',self.root/'web')
         self.cards=list(server.CARDS)
         self.patches=[patch.object(server,'ROOT',self.root),patch.object(server,'CARDS',self.cards),
                       patch.object(server,'LESSON_OFFERS',{}),
@@ -45,11 +45,83 @@ class ProjectionTests(unittest.TestCase):
         state=json.loads(self.get('/api/projection'));self.assertEqual(state['char'],'山');self.assertEqual(state['texture'],r['board']['texture'])
         self.assertTrue(self.get('/board-assets/'+state['texture']).startswith(b'\x89PNG'))
         self.assertIn('八界 · 黑板投影',self.get('/projection').decode())
+    def test_start_learning_without_selected_card_randomly_draws_available_character(self):
+        with patch('scripts.lesson.tutor_controls.random.choice',return_value=self.cards[2]):
+            result=self.say('我们来学汉字吧',char=None,board_kind='none')
+        self.assertEqual(result['card']['char'],self.cards[2]['char'])
+        self.assertTrue(result['teach']);self.assertIn('随机抽到了',result['text'])
+        self.assertEqual(json.loads(self.get('/api/projection'))['char'],self.cards[2]['char'])
+
+    def test_recognize_and_project_keeps_shared_handwriting(self):
+        image,_=self.recognition_offer()
+        before=self.get('/api/handwriting')
+        def recognize(*args,**kwargs):
+            return dialogue(*args,**kwargs,reader=lambda *_:('月','encoded',{}))
+        with patch.object(server,'dialogue',side_effect=recognize):
+            result=self.say('认认黑板上的字',char=None,board_kind='write',image=image,project_recognized=True)
+        self.assertEqual(result['action'],'card');self.assertFalse(result['teach'])
+        self.assertEqual(json.loads(self.get('/api/projection'))['char'],'月')
+        self.assertEqual(self.get('/api/handwriting'),before)
+        self.assertIn('详细信息',result['text']);self.assertNotIn('offer',result)
+
+    def test_declining_random_learning_does_not_select_a_card(self):
+        for text in ['我们先不学汉字吧','我不想学汉字','不要随机抽一个汉字']:
+            self.assertIsNone(scene_command(text,self.cards),text)
+
     def test_handwriting_command_makes_real_blank_board(self):
         self.say('投影山');r=self.say('我要手写')
         self.assertEqual(r['action'],'write');state=json.loads(self.get('/api/projection'))
         self.assertEqual(state['kind'],'handwriting');self.assertNotIn('animation',state)
         im=Image.open(self.root/'assets/textures'/state['texture']);self.assertEqual(im.getextrema(),((29,29),(47,47),(46,46)))
+
+    def test_standalone_handwriting_publishes_ink_and_invalidates_old_lesson(self):
+        self.assertIn('家长手写黑板',self.get('/handwriting').decode())
+        self.assertIn('canvas.onpointerdown',self.get('/handwriting.js?v=test').decode())
+        self.assertIn('汉字小课堂',self.get('/?teach=%E6%9C%A8').decode())
+        def post(path,data):
+            request=urllib.request.Request(self.url+path,data=json.dumps(data).encode(),headers={'Content-Type':'application/json'})
+            with urllib.request.urlopen(request) as response:return json.load(response)
+        session=post('/api/lesson',{'char':'水'})['session']
+        image=Image.new('RGB',(1650,1000),'#1d2f2e')
+        image.putpixel((800,500),(246,241,218))
+        raw=io.BytesIO();image.save(raw,format='PNG')
+        paths=[{'width':12,'points':[[800,500]]}]
+        state=post('/api/write',{'image':'data:image/png;base64,'+base64.b64encode(raw.getvalue()).decode(),'paths':paths,'source':'control-page'})
+        self.assertEqual(state['kind'],'handwriting')
+        projection=json.loads(self.get('/api/projection'))
+        self.assertEqual(projection['texture'],state['texture'])
+        shared=json.loads(self.get('/api/handwriting'))
+        self.assertEqual(shared['paths'],paths)
+        self.assertEqual(shared['source'],'control-page')
+        self.assertEqual(shared['version'],state['version'])
+        cleared=post('/api/write',{'image':'data:image/png;base64,'+base64.b64encode(raw.getvalue()).decode(),'paths':[],'source':'screen-page'})
+        self.assertGreater(cleared['version'],state['version'])
+        self.assertEqual(json.loads(self.get('/api/handwriting'))['paths'],[])
+        published=Image.open(io.BytesIO(self.get('/board-assets/'+state['texture'])))
+        self.assertEqual(published.getpixel((800,500)),(246,241,218))
+        self.assertIsNone(server.LESSON_SESSION)
+        self.assertTrue(json.loads((self.root/'reports/lesson-command.json').read_text())['stop'])
+        request=urllib.request.Request(self.url+'/api/dialogue',data=json.dumps({'char':'水','step':'question-0','session':session,'answer':'4','sound':False}).encode(),headers={'Content-Type':'application/json'})
+        with self.assertRaises(urllib.error.HTTPError) as error:urllib.request.urlopen(request)
+        self.assertEqual(error.exception.code,400)
+
+    def test_wrong_stroke_answer_automatically_restarts_animation_on_both_displays(self):
+        def post(path,data):
+            req=urllib.request.Request(self.url+path,data=json.dumps(data).encode(),headers={'Content-Type':'application/json'})
+            with urllib.request.urlopen(req) as response:return json.load(response)
+        session=post('/api/lesson',{'char':'水'})['session']
+        data={'char':'水','step':'question-0','session':session,'answer':'3','sound':False,'board_kind':'card'}
+        wrong=server.assess(server.BY_CHAR['水'],next(s for s in server.steps_for(server.BY_CHAR['水']) if s['id']=='question-0'),'3')
+        with patch.object(server,'dialogue',side_effect=lambda *a,**k:dict(wrong,dialogue=False)),patch.object(server,'synthesize',return_value={}):
+            first=post('/api/dialogue',data)
+            again=post('/api/dialogue',data)
+            legacy=post('/api/lesson/reply',data)
+        self.assertFalse(first['advance']);self.assertNotIn('点一下',first['text'])
+        self.assertTrue(first['board']['animation']['playing'])
+        self.assertGreater(again['board']['animation']['started'],first['board']['animation']['started'])
+        self.assertTrue(legacy['board']['animation']['playing'])
+        projection=json.loads(self.get('/api/projection'))
+        self.assertEqual(projection['animation'],legacy['board']['animation'])
     def test_ordinary_answer_and_negation_are_not_scene_commands(self):
         for text in ['水有7画','我在黑板上写好字了','喝水是什么意思','不要切换到手写','我不想学山']:
             self.assertIsNone(scene_command(text,self.cards),text)
@@ -105,26 +177,24 @@ class ProjectionTests(unittest.TestCase):
         for text in ['需要','好呀','好的！','可以','讲吧']:self.assertTrue(offer_confirmation(text))
         for text in ['不需要','不用','先不讲','你认错了']:self.assertFalse(offer_confirmation(text))
         for text in ['为什么','水有4画','我在黑板上写好字了']:self.assertIsNone(offer_confirmation(text))
-    def test_practice_finished_keeps_board_and_clears_old_offer(self):
+    def test_parent_board_after_lesson_has_no_practice_target(self):
         image,token=self.recognition_offer()
-        start=self.say('我要手写',taught_char='水')
-        self.assertEqual(start['practice_char'],'水');self.assertIn('第一笔是竖钩',start['text'])
+        start=self.say('我要手写',taught_char='水',practice_char='水')
+        self.assertNotIn('practice_char',start)
+        self.assertIn('家长',start['text']);self.assertNotIn('第一笔',start['text'])
         before=self.get('/api/projection')
         def recognize(*args,**kwargs):
-            return dialogue(*args,**kwargs,reader=lambda *_:('水','encoded',{}))
+            return dialogue(*args,**kwargs,reader=lambda *_:('月','encoded',{}))
         with patch.object(server,'dialogue',side_effect=recognize):
-            r=self.say('我写好了',board_kind='write',image=image,practice_char='水',offer=token)
-        self.assertTrue(r['practice_review']);self.assertTrue(r['clear_offer'])
-        self.assertNotIn('offer',r);self.assertNotIn('action',r);self.assertNotIn('需要我讲解',r['text'])
+            r=self.say('家长写好了',board_kind='write',image=image,practice_char='水')
+        self.assertEqual(r['recognized'],'月')
+        self.assertIn('offer',r);self.assertNotIn('action',r)
+        self.assertIn('需要我讲解',r['text'])
         self.assertEqual(self.get('/api/projection'),before)
-    def test_free_writing_explicitly_exits_practice(self):
+    def test_free_writing_is_parent_board(self):
         r=self.say('我要自由手写',taught_char='水',practice_char='水')
-        self.assertIsNone(r['practice_char'])
-    def test_first_stroke_depends_on_character(self):
-        cards={c['char']:c for c in self.cards}
-        self.assertIn('短横',practice_intro(cards['天']))
-        self.assertIn('竖钩',practice_intro(cards['水']))
-        self.assertNotIn('短横',practice_intro(cards['水']))
+        self.assertEqual(r['action'],'write')
+        self.assertNotIn('practice_char',r);self.assertIn('家长',r['text'])
     def test_child_commands_require_live_simulator_and_are_scoped_to_run(self):
         self.assertFalse(json.loads(self.get('/api/child-state'))['available'])
         request=urllib.request.Request(self.url+'/api/child-command',data=b'{"action":"running"}',headers={'Content-Type':'application/json'})

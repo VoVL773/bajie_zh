@@ -1,0 +1,239 @@
+{
+  "backup_created": false,
+  "deleted_files": 58,
+  "deleted_bytes": 3141309,
+  "files": [
+    {
+      "path": "reports/hanzi-server.log",
+      "bytes": 445705
+    },
+    {
+      "path": "reports/isaac-child-live.log",
+      "bytes": 76279
+    },
+    {
+      "path": "reports/isaac-child-seated-test.log",
+      "bytes": 22546
+    },
+    {
+      "path": "reports/isaac-child-test.log",
+      "bytes": 22498
+    },
+    {
+      "path": "reports/isaac-startup.log",
+      "bytes": 27042
+    },
+    {
+      "path": "reports/isaac-strokes-gui.log",
+      "bytes": 25451
+    },
+    {
+      "path": "reports/ollama-startup.log",
+      "bytes": 540232
+    },
+    {
+      "path": "reports/scene-build-output.log",
+      "bytes": 1255
+    },
+    {
+      "path": "reports/chat-ui-preview.jpg",
+      "bytes": 30713
+    },
+    {
+      "path": "reports/speech-input-preview.jpg",
+      "bytes": 36959
+    },
+    {
+      "path": "reports/handwriting-page.png",
+      "bytes": 27032
+    },
+    {
+      "path": "reports/child-attention-preview.png",
+      "bytes": 416451
+    },
+    {
+      "path": "reports/child-attention-web.png",
+      "bytes": 187714
+    },
+    {
+      "path": "reports/isaac-child-attention.png",
+      "bytes": 402281
+    },
+    {
+      "path": "reports/isaac-child-seated.png",
+      "bytes": 394292
+    },
+    {
+      "path": "reports/practice-flow.png",
+      "bytes": 36038
+    },
+    {
+      "path": "reports/projection-page.png",
+      "bytes": 39041
+    },
+    {
+      "path": "scripts/__pycache__/pointing_motion.cpython-312.pyc",
+      "bytes": 15753
+    },
+    {
+      "path": "scripts/__pycache__/tutor_dialogue.cpython-312.pyc",
+      "bytes": 13937
+    },
+    {
+      "path": "scripts/__pycache__/paths.cpython-312.pyc",
+      "bytes": 412
+    },
+    {
+      "path": "scripts/__pycache__/hanzi_strokes.cpython-312.pyc",
+      "bytes": 14997
+    },
+    {
+      "path": "scripts/__pycache__/child_avatar.cpython-312.pyc",
+      "bytes": 12927
+    },
+    {
+      "path": "scripts/__pycache__/child_attention.cpython-312.pyc",
+      "bytes": 11152
+    },
+    {
+      "path": "scripts/__pycache__/lesson_assessment.cpython-312.pyc",
+      "bytes": 10590
+    },
+    {
+      "path": "scripts/__pycache__/lesson_plan.cpython-312.pyc",
+      "bytes": 5027
+    },
+    {
+      "path": "scripts/__pycache__/tutor_controls.cpython-312.pyc",
+      "bytes": 3405
+    },
+    {
+      "path": "scripts/__pycache__/hanzi_server.cpython-312.pyc",
+      "bytes": 52543
+    },
+    {
+      "path": "scripts/__pycache__/speech_input.cpython-312.pyc",
+      "bytes": 4343
+    },
+    {
+      "path": "scripts/__pycache__/lesson_tasks.cpython-312.pyc",
+      "bytes": 2432
+    },
+    {
+      "path": "scripts/__pycache__/__init__.cpython-312.pyc",
+      "bytes": 247
+    },
+    {
+      "path": "scripts/__pycache__/lesson_voice.cpython-312.pyc",
+      "bytes": 3148
+    },
+    {
+      "path": "scripts/__pycache__/pointing_collision.cpython-312.pyc",
+      "bytes": 7385
+    },
+    {
+      "path": "scripts/__pycache__/handwriting_vision.cpython-312.pyc",
+      "bytes": 3786
+    },
+    {
+      "path": "scripts/voice/__pycache__/speech_input.cpython-312.pyc",
+      "bytes": 4400
+    },
+    {
+      "path": "scripts/voice/__pycache__/__init__.cpython-312.pyc",
+      "bytes": 222
+    },
+    {
+      "path": "scripts/voice/__pycache__/lesson_voice.cpython-312.pyc",
+      "bytes": 3063
+    },
+    {
+      "path": "scripts/simulation/__pycache__/pointing_motion.cpython-312.pyc",
+      "bytes": 15690
+    },
+    {
+      "path": "scripts/simulation/__pycache__/child_attention.cpython-312.pyc",
+      "bytes": 11163
+    },
+    {
+      "path": "scripts/simulation/__pycache__/__init__.cpython-312.pyc",
+      "bytes": 227
+    },
+    {
+      "path": "scripts/simulation/__pycache__/pointing_collision.cpython-312.pyc",
+      "bytes": 7396
+    },
+    {
+      "path": "scripts/vision/__pycache__/hanzi_strokes.cpython-312.pyc",
+      "bytes": 14913
+    },
+    {
+      "path": "scripts/vision/__pycache__/__init__.cpython-312.pyc",
+      "bytes": 223
+    },
+    {
+      "path": "scripts/vision/__pycache__/handwriting_vision.cpython-312.pyc",
+      "bytes": 3793
+    },
+    {
+      "path": "scripts/server/__pycache__/hanzi_server.cpython-312.pyc",
+      "bytes": 52823
+    },
+    {
+      "path": "scripts/server/__pycache__/__init__.cpython-312.pyc",
+      "bytes": 223
+    },
+    {
+      "path": "scripts/lesson/__pycache__/tutor_dialogue.cpython-312.pyc",
+      "bytes": 14004
+    },
+    {
+      "path": "scripts/lesson/__pycache__/lesson_assessment.cpython-312.pyc",
+      "bytes": 10597
+    },
+    {
+      "path": "scripts/lesson/__pycache__/lesson_plan.cpython-312.pyc",
+      "bytes": 5034
+    },
+    {
+      "path": "scripts/lesson/__pycache__/tutor_controls.cpython-312.pyc",
+      "bytes": 3412
+    },
+    {
+      "path": "scripts/lesson/__pycache__/lesson_tasks.cpython-312.pyc",
+      "bytes": 2454
+    },
+    {
+      "path": "scripts/lesson/__pycache__/__init__.cpython-312.pyc",
+      "bytes": 223
+    },
+    {
+      "path": "tests/__pycache__/test_tutor_dialogue.cpython-312.pyc",
+      "bytes": 19467
+    },
+    {
+      "path": "tests/__pycache__/test_card_upload.cpython-312.pyc",
+      "bytes": 11213
+    },
+    {
+      "path": "tests/__pycache__/test_speech_input.cpython-312.pyc",
+      "bytes": 9211
+    },
+    {
+      "path": "tests/__pycache__/test_lesson_tasks.cpython-312.pyc",
+      "bytes": 4770
+    },
+    {
+      "path": "tests/__pycache__/test_child_attention.cpython-312.pyc",
+      "bytes": 11846
+    },
+    {
+      "path": "tests/__pycache__/test_projection_controls.cpython-312.pyc",
+      "bytes": 32645
+    },
+    {
+      "path": "tests/__pycache__/test_lesson_assessment.cpython-312.pyc",
+      "bytes": 8684
+    }
+  ]
+}

@@ -1,2 +1,6 @@
-# Optional natural Mandarin speech; local espeak-ng remains the fallback.
+# Mandarin text-to-speech and local speech-to-text.
 edge-tts==7.4.2
+faster-whisper==1.2.1
+opencc-python-reimplemented==0.1.7
+# PyAV 19 removed metadata_errors, which faster-whisper still uses.
+av>=11,<17

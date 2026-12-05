@@ -11,3 +11,5 @@ reports/handwriting-samples/
 reports/handwriting-tests.jsonl
 reports/child-command.*
 reports/child-sim-state.*
+
+reports/handwriting-state.*

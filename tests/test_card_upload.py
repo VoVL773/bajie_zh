@@ -11,9 +11,9 @@ import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 from PIL import Image
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-import hanzi_server as server
-import hanzi_strokes as strokes
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import scripts.server.hanzi_server as server
+import scripts.vision.hanzi_strokes as strokes
 
 class CardUploadTests(unittest.TestCase):
     def setUp(self):

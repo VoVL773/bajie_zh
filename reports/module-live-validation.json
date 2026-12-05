@@ -1,0 +1,56 @@
+{
+  "checks": [
+    {
+      "name": "网页与静态资源",
+      "passed": true,
+      "detail": {
+        "routes": 9,
+        "cards": 13
+      },
+      "seconds": 0.02
+    },
+    {
+      "name": "随机抽字与投屏",
+      "passed": true,
+      "detail": {
+        "char": "少",
+        "text": "好呀，我随机抽到了“少”！我们一起来认识它。",
+        "projection_size": [
+          1650,
+          1000
+        ]
+      },
+      "seconds": 0.06
+    },
+    {
+      "name": "本地中文语音识别",
+      "passed": true,
+      "detail": {
+        "input": "山字的讲解合成录音",
+        "text": "今天我们来认识这个字,山。",
+        "duration": 3.48,
+        "elapsed": 2.22
+      },
+      "seconds": 2.31
+    },
+    {
+      "name": "真实千问自由对话",
+      "passed": true,
+      "detail": {
+        "text": "我是八界，一个陪你认识汉字的小机器人。今天我们先来看看这个字——“山”。"
+      },
+      "seconds": 54.66
+    },
+    {
+      "name": "真实千问图像识别",
+      "passed": true,
+      "detail": {
+        "source": "程序绘制山字笔迹，非真人现场手写",
+        "recognized": "山",
+        "text": "这个看起来是“山”，需要我讲解一下吗？"
+      },
+      "seconds": 7.23
+    }
+  ],
+  "passed": true
+}

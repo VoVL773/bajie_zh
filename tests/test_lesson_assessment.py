@@ -2,11 +2,11 @@
 import sys
 from pathlib import Path
 import unittest
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from lesson_assessment import assess,stroke_number
-from lesson_plan import steps_for,questions
-from hanzi_server import BY_CHAR
-from hanzi_strokes import animation,CACHE,TEXTURES
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from scripts.lesson.lesson_assessment import assess,stroke_number
+from scripts.lesson.lesson_plan import steps_for,questions
+from scripts.server.hanzi_server import BY_CHAR
+from scripts.vision.hanzi_strokes import animation,CACHE,TEXTURES
 from PIL import Image
 
 class AssessmentTests(unittest.TestCase):

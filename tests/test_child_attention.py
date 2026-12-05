@@ -3,8 +3,8 @@ import random
 import sys
 import unittest
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
-from child_attention import ChildAttention
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from scripts.simulation.child_attention import ChildAttention
 
 
 class AttentionTests(unittest.TestCase):
@@ -74,7 +74,7 @@ class AttentionTests(unittest.TestCase):
 
     def test_avatar_can_reload_an_authored_child_without_duplicate_transforms(self):
         from pxr import Usd, UsdGeom
-        from child_avatar import ChildAvatar
+        from scripts.simulation.child_avatar import ChildAvatar
         stage=Usd.Stage.CreateInMemory();child=self.child()
         first=ChildAvatar(stage);first.update(child.snapshot(),0.)
         stage.SetEditTarget(stage.GetSessionLayer())
@@ -88,7 +88,7 @@ class AttentionTests(unittest.TestCase):
         self.assertEqual(UsdGeom.Imageable(stage.GetPrimAtPath('/World/Child/Head/LeftEye')).GetVisibilityAttr().Get(),'invisible')
     def test_seated_child_bends_knees_keeps_feet_on_floor_and_chair_stays_home(self):
         from pxr import Usd, UsdGeom
-        from child_avatar import ChildAvatar
+        from scripts.simulation.child_avatar import ChildAvatar
         stage=Usd.Stage.CreateInMemory();child=self.child();avatar=ChildAvatar(stage)
         avatar.update(child.snapshot(),0.)
         cache=UsdGeom.XformCache()
